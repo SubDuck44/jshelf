@@ -1,0 +1,54 @@
+* JShelf Giga Super Ultra the-name-changes-every-line++
+** SQLite DB
+The data lives on a server. Fuck local storage.
+- title
+- author
+- synopsis
+- release date
+- cover image(?)
+** NodeJS backend
+API endpoint, backend that shits the DB to client.
+- list books
+- create book
+- edit book(?)
+- delete book
+** ✨Styling corner💅
+Everything with CSS and design decisions and whatnot.
+- grid layout for list
+- /reactive design/ (transition property and pretend its more difficult than that)
+- pagination
+- filtering
+
+*** Views
+- List view (main/default)
+- Book view (details of only one book)
+  Integrate with edit view
+  (display data as input fields, then submit changes to edit)
+  Delete as well
+
+* Svelte zone
+** State management
+- let var = $state(value) propagates its own value to every consumer.
+  Every change will be reflected in every other appearance of this variable.
+- bind:var propagates the changes to the value of var back up to its producer
+  (where var is a $state). Requires the var's representation in the component
+  where it is bound into to be $bindable().
+- $bindable() marks a var as able to propagate its value back to its producer.
+  Otherwise, it will not be able to propagate any data upwards. (compiler error)
+** Custom properties
+Components can have named properties passed into them:
+
+#+begin_src html
+  <Component prop={value}/>
+#+end_src
+
+These can then be accessed in the <script> part of that custom component
+with $props():
+
+#+begin_src typescript
+  let { prop }: { prop: type } = $props();
+#+end_src
+
+* NodeJS zone
+** NodeJS REST API
+** NodeJS SQLite API

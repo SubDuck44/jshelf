@@ -9,11 +9,19 @@
 	let tmp_book = $state($state.snapshot(cur_book!));
 	let edit = $state(false);
 
-	function stopEditing(save: boolean) {
+	async function stopEditing(save: boolean) {
 		edit = false;
 		if (save) {
 			// TODO database insertion
 			cur_book = $state.snapshot(tmp_book);
+			const response = await fetch("/api/createBook", {
+				method: "POST",
+				body: JSON.stringify(cur_book),
+			});
+
+			if (!response.ok) {
+				throw new Error("ERR: createBook failed to POST to backend");
+			}
 		} else {
 			tmp_book = cur_book!;
 		}

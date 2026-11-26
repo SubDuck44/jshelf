@@ -15,11 +15,18 @@
 
 		books = new_books;
 	}
+
+	function createBook() {
+		// TODO remember to delete new book if changes discarded!!
+		cur_book = new Book();
+		books.push(cur_book);
+	}
 </script>
 
 {#if cur_book == undefined}
 	<span>Total books: {books.length} books</span>
 	<button onclick={() => fetchBooks()}>Fetch Books</button>
+	<button onclick={() => createBook()}>Create Book</button>
 
 	<hr />
 

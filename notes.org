@@ -1,0 +1,19 @@
+#+begin_src html
+  <input type="file"/>
+#+end_src
+
+#+begin_src js
+  const file = document.getElementById("input").files[0];
+
+  const data = await Blob.arrayBuffer(file);
+
+  fs.writeFileSync(filepath, content);
+#+end_src
+
+Generate file names:
+
++- Raw name from client+
++- Raw name from client w/ dedup counter+
+- Generate random id
++- Hash the file contents+
++- Counter-based id+

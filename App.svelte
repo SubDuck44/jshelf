@@ -10,22 +10,20 @@
 
 	let cur_book: undefined | Book = $state();
 
-	async function fetchBooks() {
-		const new_books: Book[] = await (await fetch("/api/fetchAll")).json();
-
-		books = new_books;
-	}
-
 	function createBook() {
-		// TODO remember to delete new book if changes discarded!!
 		cur_book = new Book();
-		books.push(cur_book);
+		cur_book.is_new = true;
 	}
+
+	async function fetchBooks() {
+		books = await (await fetch("/api/fetchAll")).json();
+	}
+
+	fetchBooks();
 </script>
 
 {#if cur_book == undefined}
 	<span>Total books: {books.length} books</span>
-	<button onclick={() => fetchBooks()}>Fetch Books</button>
 	<button onclick={() => createBook()}>Create Book</button>
 
 	<hr />
@@ -36,13 +34,18 @@
 		{/each}
 	</ul>
 {:else}
-	<BookFullView bind:cur_book />
+	<BookFullView bind:cur_book onsave={() => fetchBooks()} />
 {/if}
 
 <style>
+	:root {
+		color: #ebdbb2;
+		background-color: #282828;
+	}
+
 	ul {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+		display: flex;
+		flex-direction: row;
 		gap: 10px;
 		font-size: 8pt;
 	}

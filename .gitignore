@@ -4,5 +4,6 @@
 .env
 dist
 node_modules
+res
 result
 sqlc

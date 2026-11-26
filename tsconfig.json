@@ -4,6 +4,6 @@
 		"module": "es2022",
 		"moduleResolution": "nodenext",
 		"allowImportingTsExtensions": true,
-		"types": ["vite/client"]
+		"types": ["vite/client", "node"]
 	}
 }

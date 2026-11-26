@@ -1,5 +1,8 @@
-/.direnv
-/.env
-/dist
-/node_modules
-/result
+*.db
+*.sql
+.direnv
+.env
+dist
+node_modules
+result
+sqlc

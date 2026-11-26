@@ -22,9 +22,10 @@
           };
 
           nativeBuildInputs = with pkgs; [
-            nodejs
+            nodejs_26
             pnpm
             pnpmConfigHook
+            sqlc
           ];
 
           pnpmDeps = pkgs.fetchPnpmDeps {
@@ -39,6 +40,10 @@
 
         devShells.default = pkgs.mkShell {
           inputsFrom = [ packages.default ];
+
+          packages = with pkgs; [
+            sqlite-interactive
+          ];
         };
       }
     );

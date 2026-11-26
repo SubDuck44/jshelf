@@ -6,64 +6,20 @@
 	// let books: Book[] = await (
 	// 		await fetch("https://jsonplaceholder.typicode.com/posts")
 	// 	).json();
-	let books: Book[] = [
-		{
-			title: "test",
-			author: "test",
-			release_date: "2026-11-25",
-			synopsis: "hello world",
-		},
-		{
-			title: "test",
-			author: "test",
-			release_date: "2026-11-25",
-			synopsis: "hello world",
-		},
-		{
-			title: "test",
-			author: "test",
-			release_date: "2026-11-25",
-			synopsis: "hello world",
-		},
-		{
-			title: "test",
-			author: "test",
-			release_date: "2026-11-25",
-			synopsis: "hello world",
-		},
-		{
-			title: "test",
-			author: "test",
-			release_date: "2026-11-25",
-			synopsis: "hello world",
-		},
-		{
-			title: "test",
-			author: "test",
-			release_date: "2026-11-25",
-			synopsis: "hello world",
-		},
-		{
-			title: "test",
-			author: "test",
-			release_date: "2026-11-25",
-			synopsis: "hello world",
-		},
-		{
-			title: "test",
-			author: "test",
-			release_date: "2026-11-25",
-			synopsis: "hello world",
-		},
-	];
+	let books: Book[] = $state([]);
 
 	let cur_book: undefined | Book = $state();
 
-	$inspect(cur_book);
+	async function fetchBooks() {
+		const new_books: Book[] = await (await fetch("/api/fetchAll")).json();
+
+		books = new_books;
+	}
 </script>
 
 {#if cur_book == undefined}
 	<span>Total books: {books.length} books</span>
+	<button onclick={() => fetchBooks()}>Fetch Books</button>
 
 	<hr />
 
@@ -77,18 +33,10 @@
 {/if}
 
 <style>
-	h3 {
-		color: red;
-	}
-
 	ul {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 		gap: 10px;
 		font-size: 8pt;
-	}
-
-	li {
-		list-style: none;
 	}
 </style>

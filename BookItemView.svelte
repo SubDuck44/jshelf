@@ -22,10 +22,9 @@
 
 <style>
 	main {
-		width: 12.5%;
-
 		border: solid 1px #fe8019;
 		border-radius: 2px;
+		margin: 8px;
 
 		transition:
 			transform 0.25s ease-in-out,
@@ -49,7 +48,6 @@
 		width: 100%;
 		aspect-ratio: 5 / 7;
 
-		margin: 0px;
 		padding: 0px;
 
 		object-fit: contain;

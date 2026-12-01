@@ -2,7 +2,12 @@ import { defineConfig } from "vite";
 import { svelte, vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 
 export default defineConfig({
-	base: "./",
+	root: "src",
+
+	build: {
+		outDir: '../dist',
+		emptyOutDir: true,
+	},
 
 	plugins: [
 		svelte({

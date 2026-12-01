@@ -17,3 +17,18 @@ Generate file names:
 - Generate random id
 +- Hash the file contents+
 +- Counter-based id+
+
+Generate cover image IDs on:
++- store persistent id for each book+
++- create if needed+
+- use book id instead
+
+* OpenLibrary
+#+begin_src sh
+  curl -fsSLG \
+    'https://openlibrary.org/search.json' \
+    -d isbn='9781786633835' \
+    -d fields='key,title,author_name,publish_date,description,cover_i'
+
+  feh 'https://covers.openlibrary.org/b/id/12809065-L.jpg'
+#+end_src

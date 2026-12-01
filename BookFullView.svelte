@@ -40,10 +40,7 @@
 				body: form_data,
 			});
 
-			if (!response.ok) {
-				// TODO print failure (also check backend)
-				throw new Error(`ERR: POST to ${api_route} failed`);
-			}
+			if (!response.ok) throw new Error(`ERR: POST to ${api_route} failed`);
 
 			onchange();
 		} else {
@@ -52,7 +49,6 @@
 	}
 
 	async function deleteBook() {
-		console.log("0");
 		if (cur_book!.is_new) {
 			cur_book = undefined;
 			return;
@@ -68,10 +64,7 @@
 			);
 		}
 
-		console.log("before: ", cur_book);
 		cur_book = undefined;
-		console.log("after: ", cur_book);
-
 		can_delete = false;
 
 		onchange();

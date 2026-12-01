@@ -3,9 +3,6 @@
 	import BookItemView from "./BookItemView.svelte";
 	import BookFullView from "./BookFullView.svelte";
 
-	// let books: Book[] = await (
-	// 		await fetch("https://jsonplaceholder.typicode.com/posts")
-	// 	).json();
 	let books: Book[] = $state([]);
 
 	let cur_book: undefined | Book = $state();
@@ -44,9 +41,8 @@
 	}
 
 	ul {
-		display: flex;
-		flex-direction: row;
-		gap: 10px;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 		font-size: 8pt;
 	}
 </style>

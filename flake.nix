@@ -13,19 +13,17 @@
           src = toSource {
             root = ./.;
             fileset = unions [
-              ./App.svelte
-              ./index.html
               ./package.json
               ./pnpm-lock.yaml
+              ./src
               ./vite.config.ts
             ];
           };
 
           nativeBuildInputs = with pkgs; [
-            nodejs_26
+            nodejs
             pnpm
             pnpmConfigHook
-            sqlc
           ];
 
           pnpmDeps = pkgs.fetchPnpmDeps {
@@ -43,6 +41,7 @@
 
           packages = with pkgs; [
             sqlite-interactive
+            tokei
           ];
         };
       }

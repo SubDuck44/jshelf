@@ -32,9 +32,7 @@
 
 			const form_data = new FormData();
 			form_data.append("json", JSON.stringify(cur_book));
-			if (cover_file) {
-				form_data.append("cover", cover_file[0]);
-			}
+			if (cover_file) form_data.append("cover", cover_file[0]);
 
 			const response = await fetch(api_route, {
 				method: "POST",
@@ -97,7 +95,7 @@
 				</tr>
 			</tbody>
 		</table>
-		<img src={`/api/cover?file=${cur_book!.cover}`} alt="cover" />
+		<img src={`/api/cover?file=${cur_book!.id}`} alt="" />
 	</div>
 	<hr />
 	{#if edit}

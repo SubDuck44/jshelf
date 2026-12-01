@@ -1,10 +1,15 @@
 #!/usr/bin/env node
-
-import { randomBytes } from "node:crypto";
+// -*- mode: typescript; -*-
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	type IncomingHttpHeaders,
+	IncomingMessage,
+	ServerResponse,
+	createServer,
+} from "node:http";
 import { basename } from "node:path";
-import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
-import { readFileSync, writeFileSync } from "node:fs";
+
 import { Book } from "./Book.svelte.ts";
 
 const db = new DatabaseSync("books.db");
@@ -15,16 +20,15 @@ create table if not exists books (
 	title text not null,
 	author text not null,
 	synopsis text not null,
-	release_date text not null,
-	cover text
+	release_date text not null
 );
 `);
 
 const fetch_statement = db.prepare("select * from books");
 
 const insert_statement = db.prepare(`
-insert into books (title, author, synopsis, release_date, cover)
-values (?, ?, ?, ?, ?)
+insert into books (title, author, synopsis, release_date)
+values (?, ?, ?, ?) returning id
 `);
 
 const update_statement = db.prepare(`
@@ -79,12 +83,11 @@ const server = createServer(async (req, res) => {
 					book.author,
 					book.synopsis,
 					book.release_date, // TODO confirm valid date
-					book.cover,
 				);
 
-				if(cover != undefined) {
-					book.cover = randomBytes(16).toString("base64url");
-					writeFileSync(`res/${book.cover}`, cover);
+				if (cover_file != null) {
+					const cover_data = await cover_file.bytes();
+					writeFileSync(`res/${change.id}`, cover_data);
 				}
 
 				res.writeHead(200);
@@ -136,15 +139,20 @@ const server = createServer(async (req, res) => {
 		case "/api/cover":
 			try {
 				const path = basename(url.searchParams.get("file"));
-				console.log(path);
-				const data = readFileSync(`res/${path}`);
+
+				let data = readFileSync(`res/${path}`);
+				if (!data) {
+					data = readFileSync(`res/null`);
+				}
 
 				res.writeHead(200);
-				res.end(data);
+				res.write(data);
 			} catch {
 				res.writeHead(404);
-				res.end();
 			}
+			res.end();
+
+			break;
 			break;
 
 		default:

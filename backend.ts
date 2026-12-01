@@ -37,7 +37,9 @@ update books set (title, author, synopsis, release_date)
 where id = ?
 `);
 
-import type { IncomingHttpHeaders } from "node:http";
+const delete_statement = db.prepare(`
+delete from books where id = ?
+`);
 
 function toWebHeaders(input: IncomingHttpHeaders): Headers {
 	const headers = new Headers();
@@ -53,6 +55,39 @@ function toWebHeaders(input: IncomingHttpHeaders): Headers {
 	return headers;
 }
 
+async function acceptRequest(
+	url: URL,
+	req: IncomingMessage,
+	res: ServerResponse<IncomingMessage>,
+	hook: (book: Book, cover_file: File) => Promise<void>,
+) {
+	try {
+		let chunks = [];
+		for await (const chunk of req) {
+			chunks.push(chunk);
+		}
+		let body = Buffer.concat(chunks);
+
+		const form = await new Request(url, {
+			method: req.method,
+			headers: toWebHeaders(req.headers),
+			body,
+		}).formData();
+
+		// NOTE for the hook to optionally use
+		const book: Book = JSON.parse(form.get("json").toString());
+		const cover_file = form.get("cover") as File;
+
+		await hook(book, cover_file);
+
+		res.writeHead(200);
+	} catch (err) {
+		console.log(err);
+		res.writeHead(400);
+	}
+	res.end();
+}
+
 const server = createServer(async (req, res) => {
 	const url = new URL("file:" + req.url);
 
@@ -63,22 +98,8 @@ const server = createServer(async (req, res) => {
 			break;
 
 		case "/api/createBook":
-			try {
-				let body = "";
-				for await (const chunk of req) {
-					body += chunk;
-				}
-
-				const form = await new Request(url, {
-					method: req.method,
-					headers: toWebHeaders(req.headers),
-					body,
-				}).formData();
-				console.log(form);
-				const cover = await (form.get("cover") as File).bytes();
-				const book: Book = JSON.parse(form.get("json").toString());
-
-				insert_statement.run(
+			acceptRequest(url, req, res, async (book, cover_file) => {
+				const change = insert_statement.get(
 					book.title,
 					book.author,
 					book.synopsis,
@@ -89,51 +110,27 @@ const server = createServer(async (req, res) => {
 					const cover_data = await cover_file.bytes();
 					writeFileSync(`res/${change.id}`, cover_data);
 				}
+			});
 
-				res.writeHead(200);
-			} catch (err) {
-				console.log(err);
-				res.writeHead(400);
-			}
-			res.end();
 			break;
 
 		case "/api/updateBook":
-			try {
-				let chunks = [];
-				for await (const chunk of req) {
-					chunks.push(chunk);
+			acceptRequest(url, req, res, async (book, cover_file) => {
+				if (cover_file != null) {
+					const cover_data = await cover_file.bytes();
+					writeFileSync(`res/${book.id}`, cover_data);
 				}
-				let body = Buffer.concat(chunks);
 
-				console.log("Body length: ", body.length);
-
-				const form = await new Request(url, {
-					method: req.method,
-					headers: toWebHeaders(req.headers),
-					body,
-				}).formData();
-				console.log(form);
-				const cover = await (form.get("cover") as File).bytes();
-
-				const book: Book = JSON.parse(form.get("json").toString());
-				update_statement.run(
+				update_statement.get(
 					book.title,
 					book.author,
 					book.synopsis,
 					book.release_date,
 
-					book.id, // which book to update
+					book.id, // NOTE which book to update
 				);
+			});
 
-				writeFileSync(`res/${book.cover}`, cover);
-
-				res.writeHead(200);
-			} catch(err) {
-				console.log(err);
-				res.writeHead(400);
-			}
-			res.end();
 			break;
 
 		case "/api/cover":
@@ -153,6 +150,29 @@ const server = createServer(async (req, res) => {
 			res.end();
 
 			break;
+
+		case "/api/deleteBook":
+			const id = url.searchParams.get("id");
+
+			if (!id) {
+				res.writeHead(400);
+				res.end();
+				console.log("expected id");
+				return;
+			}
+
+			const change = delete_statement.run(id);
+			if (change.changes == 0) {
+				res.writeHead(404);
+				res.end();
+				console.log("book not found");
+				return;
+			}
+			rmSync(`res/${id}`, { force: true });
+
+			res.writeHead(200);
+			res.end();
+
 			break;
 
 		default:

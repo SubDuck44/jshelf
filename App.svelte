@@ -34,7 +34,7 @@
 		{/each}
 	</ul>
 {:else}
-	<BookFullView bind:cur_book onsave={() => fetchBooks()} />
+	<BookFullView bind:cur_book onchange={() => fetchBooks()} />
 {/if}
 
 <style>

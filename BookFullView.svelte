@@ -3,12 +3,13 @@
 
 	type Props = {
 		cur_book: undefined | Book;
-		onsave: () => void;
+		onchange: () => void;
 	};
 
-	let { cur_book = $bindable(), onsave }: Props = $props();
+	let { cur_book = $bindable(), onchange }: Props = $props();
 	let tmp_book = $state($state.snapshot(cur_book!));
-	let edit = $state(false);
+	let editing = $state(false);
+	let can_delete = $state(false);
 	let can_save: boolean = $state(true);
 	let cover_file = $state<FileList>();
 
@@ -25,7 +26,7 @@
 	});
 
 	async function stopEditing(save: boolean) {
-		edit = false;
+		editing = false;
 		if (save) {
 			cur_book = $state.snapshot(tmp_book);
 			const api_route = cur_book.is_new ? "/api/createBook" : "/api/updateBook";
@@ -44,10 +45,36 @@
 				throw new Error(`ERR: POST to ${api_route} failed`);
 			}
 
-			onsave();
+			onchange();
 		} else {
 			tmp_book = cur_book!;
 		}
+	}
+
+	async function deleteBook() {
+		console.log("0");
+		if (cur_book!.is_new) {
+			cur_book = undefined;
+			return;
+		}
+
+		const response = await fetch(`/api/deleteBook?id=${cur_book!.id}`, {
+			method: "POST",
+		});
+
+		if (!response.ok) {
+			throw new Error(
+				`ERR: POST to /api/deleteBook with id ${cur_book!.id} failed`,
+			);
+		}
+
+		console.log("before: ", cur_book);
+		cur_book = undefined;
+		console.log("after: ", cur_book);
+
+		can_delete = false;
+
+		onchange();
 	}
 </script>
 
@@ -58,13 +85,21 @@
 				<tr>
 					<td>Title: </td>
 					<td>
-						<input type="text" bind:value={tmp_book.title} disabled={!edit} />
+						<input
+							type="text"
+							bind:value={tmp_book.title}
+							disabled={!editing}
+						/>
 					</td>
 				</tr>
 				<tr>
 					<td>Author: </td>
 					<td>
-						<input type="text" bind:value={tmp_book.author} disabled={!edit} />
+						<input
+							type="text"
+							bind:value={tmp_book.author}
+							disabled={!editing}
+						/>
 					</td>
 				</tr>
 				<tr>
@@ -73,7 +108,7 @@
 						<input
 							type="text"
 							bind:value={tmp_book.release_date}
-							disabled={!edit}
+							disabled={!editing}
 						/>
 					</td>
 				</tr>
@@ -83,14 +118,14 @@
 						<input
 							type="text"
 							bind:value={tmp_book.synopsis}
-							disabled={!edit}
+							disabled={!editing}
 						/>
 					</td>
 				</tr>
 				<tr>
 					<td>Cover Image: </td>
 					<td>
-						<input type="file" disabled={!edit} bind:files={cover_file} />
+						<input type="file" disabled={!editing} bind:files={cover_file} />
 					</td>
 				</tr>
 			</tbody>
@@ -98,7 +133,7 @@
 		<img src={`/api/cover?file=${cur_book!.id}`} alt="" />
 	</div>
 	<hr />
-	{#if edit}
+	{#if editing}
 		<div>
 			<button onclick={() => stopEditing(true)} disabled={!can_save}>
 				Save
@@ -106,8 +141,35 @@
 			<button onclick={() => stopEditing(false)}>Discard</button>
 		</div>
 		{#if !can_save}<span>Must fill fields!</span>{/if}
+	{:else if can_delete}
+		<button onclick={() => deleteBook()}>Confirm</button>
+		<button
+			onclick={() => {
+				editing = false;
+				can_delete = false;
+			}}
+		>
+			Cancel
+		</button>
 	{:else}
-		<button onclick={() => (edit = true)}>Edit</button>
+		{#if !cur_book!.is_new}
+			<button
+				onclick={() => {
+					can_delete = true;
+					editing = false;
+				}}
+			>
+				Delete
+			</button>
+		{/if}
+		<button
+			onclick={() => {
+				editing = true;
+				can_delete = false;
+			}}
+		>
+			Edit
+		</button>
 		<button onclick={() => (cur_book = undefined)}>Back</button>
 	{/if}
 </main>

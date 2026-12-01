@@ -49,6 +49,9 @@ with $props():
   let { prop }: { prop: type } = $props();
 #+end_src
 
-* NodeJS zone
-** NodeJS REST API
-** NodeJS SQLite API
+** Delete booke
+- button (that says delete)
+- second state of the button (that says confirm)
+- third state of the button (disabled)
+  - in create book
+  - only when can save

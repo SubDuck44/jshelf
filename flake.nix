@@ -15,8 +15,9 @@
             fileset = unions [
               ./package.json
               ./pnpm-lock.yaml
-              ./src
               ./vite.config.ts
+
+              ./src
             ];
           };
 

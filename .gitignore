@@ -8,3 +8,5 @@ node_modules
 res/*
 result
 sqlc
+notes.org
+plan.org

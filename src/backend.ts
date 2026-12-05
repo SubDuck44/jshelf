@@ -3,11 +3,14 @@
 import express, { type Express, type Request, type Response } from "express";
 import multer from "multer";
 
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { Book } from "./Book.svelte.ts";
+
+mkdirSync("data/covers", { recursive: true });
+process.chdir("data");
 
 const db = new DatabaseSync("books.db");
 

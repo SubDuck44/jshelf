@@ -1,9 +1,8 @@
 *.cjs
-*.db
 *.sql
 .direnv
 .env
-covers
+data
 dist
 node_modules
 notes.org

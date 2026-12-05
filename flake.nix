@@ -14,7 +14,7 @@
         packages = {
           default = pkgs.stdenv.mkDerivation (drv: {
             pname = "jshelf";
-            version = "1.0.1";
+            version = "1.0.2";
 
             src = toSource {
               root = ./.;

@@ -3,69 +3,85 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = import nixpkgs { inherit system; };
-        inherit (pkgs.lib) getExe;
+        inherit (pkgs.lib) getExe pipe readFile toLower trim;
         inherit (pkgs.lib.fileset) toSource unions;
+
+        repo = pipe ./repo [ readFile trim toLower ];
+
         nodejs = pkgs.nodejs_26;
       in
       rec {
-        packages.default = pkgs.stdenv.mkDerivation rec {
-          pname = "jshelf";
-          version = "1.0.0";
+        packages = {
+          default = pkgs.stdenv.mkDerivation (drv: {
+            pname = "jshelf";
+            version = "1.0.0";
 
-          src = toSource {
-            root = ./.;
-            fileset = unions [
-              ./package.json
-              ./pnpm-lock.yaml
-              ./vite.config.ts
+            src = toSource {
+              root = ./.;
+              fileset = unions [
+                ./package.json
+                ./pnpm-lock.yaml
+                ./rollup.config.ts
+                ./tsconfig.json
+                ./vite.config.ts
 
-              ./src
+                ./src
+              ];
+            };
+
+            nativeBuildInputs = with pkgs; [
+              makeBinaryWrapper
+              nodejs
+              pnpm
+              pnpmConfigHook
             ];
+
+            pnpmDeps = pkgs.fetchPnpmDeps {
+              inherit (drv) pname version src;
+              fetcherVersion = 5;
+              hash = "sha256-dHzqvDJWe3Wv5mbIdFhOUZOVKVooW/xjA1ooVR4JLP0=";
+            };
+
+            buildPhase = ''
+              pnpm frontend
+              pnpm backend
+            '';
+
+            installPhase = ''
+              mkdir -p $out/bin
+
+              makeWrapper ${getExe nodejs} $out/bin/${drv.pname} \
+                --add-flag $out/lib/backend.cjs \
+                --set STATIC_FILES $out/dist
+
+              cp -r dist $out
+              install -Dm644 {src,$out/lib}/backend.cjs
+            '';
+
+            meta.mainProgram = drv.pname;
+          });
+
+          image = pkgs.dockerTools.buildImage {
+            name = packages.default.pname;
+            tag = "latest";
+
+            config = {
+              Cmd = [ (getExe packages.default) ];
+
+              Labels = {
+                "org.opencontainers.image.source" = "https://github.com/${repo}";
+                "org.opencontainers.image.description" = "testing image";
+                "org.opencontainers.image.licenses" = "GPL-3.0-or-later";
+              };
+            };
           };
-
-          nativeBuildInputs = with pkgs; [
-            makeBinaryWrapper
-            nodejs
-            pnpm
-            pnpmConfigHook
-            typescript_5
-          ];
-
-          pnpmDeps = pkgs.fetchPnpmDeps {
-            inherit pname version src;
-            fetcherVersion = 5;
-            hash = "sha256-eg82RWbu3JUAK0ZqE7+iEuPl61jiGzCzsNWc3cZtXuE=";
-          };
-
-          buildPhase = ''
-            pnpm build
-
-            # we kinda just ignore compiler errors here
-            # because turns out they dont actually matter??
-            # its just some shit about not allowing us to import .ts files
-            # but the compiler still generates javascript so uh
-            tsc \
-              --target es2022 \
-              --module nodenext \
-              --moduleResolution nodenext \
-              src/backend.ts || :
-          '';
-
-          installPhase = ''
-            mkdir -p $out/bin
-
-            makeWrapper ${getExe nodejs} $out/bin/jshelf \
-              --add-flag $out/lib/backend.js
-
-            cp -r dist $out
-            install -Dm644 {src,$out/lib}/backend.js
-          '';
         };
 
         devShells.default = pkgs.mkShell {
           inputsFrom = [ packages.default ];
 
           packages = with pkgs; [
+            dive
             sqlite-interactive
             tokei
           ];

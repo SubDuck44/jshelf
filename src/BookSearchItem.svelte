@@ -10,15 +10,14 @@
 	let { book, cover_path, onclick }: Props = $props();
 </script>
 
-<!-- svelte-ignore a11y_onclicks_have_key_events -->
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<main onclick={() => onclick()}>
+<main>
 	<img src={cover_path} alt="" />
 	<div>
 		<h2>{book.title}</h2>
 		<h3>{book.author}</h3>
 		{book.synopsis}
+		<br />
+		<button onclick={() => onclick()}> Save to library </button>
 	</div>
 </main>
 

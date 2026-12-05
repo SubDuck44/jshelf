@@ -16,7 +16,7 @@
 		const cover_path = book_item.cover_path;
 
 		const form_data = new FormData();
-		form_data.append("json", JSON.stringify(book));
+		form_data.append("book", JSON.stringify(book));
 		if (cover_path) {
 			const cover_file = await (await fetch(cover_path)).blob();
 			form_data.append("cover", cover_file);

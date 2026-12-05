@@ -32,7 +32,7 @@
 			const api_route = cur_book.is_new ? "/api/createBook" : "/api/updateBook";
 
 			const form_data = new FormData();
-			form_data.append("json", JSON.stringify(cur_book));
+			form_data.append("book", JSON.stringify(cur_book));
 			if (cover_file) form_data.append("cover", cover_file[0]);
 
 			const response = await fetch(api_route, {
@@ -54,7 +54,7 @@
 			return;
 		}
 
-		const response = await fetch(`/api/deleteBook?id=${cur_book!.id}`, {
+		const response = await fetch(`/api/deleteBook/${cur_book!.id}`, {
 			method: "POST",
 		});
 
@@ -123,7 +123,7 @@
 				</tr>
 			</tbody>
 		</table>
-		<img src={`/api/cover?file=${cur_book!.id}`} alt="" />
+		<img src={`/api/cover/${cur_book!.id}`} alt="" />
 	</div>
 	<hr />
 	{#if editing}

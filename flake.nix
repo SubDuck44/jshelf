@@ -14,7 +14,7 @@
         packages = {
           default = pkgs.stdenv.mkDerivation (drv: {
             pname = "jshelf";
-            version = "1.0.2";
+            version = "1.0.3";
 
             src = toSource {
               root = ./.;
@@ -85,6 +85,10 @@
             sqlite-interactive
             tokei
           ];
+
+          shellHook = ''
+            export STATIC_FILES=$PWD/dist
+          '';
         };
       }
     );

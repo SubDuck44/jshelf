@@ -13,7 +13,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <main onclick={() => (cur_book = book)} title={book.title}>
-	<img src={`/api/cover?file=${book.id}`} alt="" />
+	<img src={`/api/cover/${book.id}`} alt="" />
 	<div>
 		<h2>{book.title}</h2>
 		<h3>{book.author}</h3>

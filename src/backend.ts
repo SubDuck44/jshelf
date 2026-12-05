@@ -1,13 +1,10 @@
 #!/usr/bin/env node
 // -*- mode: typescript; -*-
+import express, { type Express, type Request, type Response } from "express";
+import multer from "multer";
+
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
-import {
-	type IncomingHttpHeaders,
-	IncomingMessage,
-	ServerResponse,
-	createServer,
-} from "node:http";
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { Book } from "./Book.svelte.ts";
@@ -41,146 +38,86 @@ const delete_statement = db.prepare(`
 delete from books where id = ?
 `);
 
-function toWebHeaders(input: IncomingHttpHeaders): Headers {
-	const headers = new Headers();
+const COVER_DIR = "covers";
+const COVER_MISSING = `${COVER_DIR}/missing`;
 
-	for (const [name, value] of Object.entries(input)) {
-		if (value === undefined) continue;
-
-		for (const item of Array.isArray(value) ? value : [value]) {
-			headers.append(name, item);
-		}
-	}
-
-	return headers;
+function id2path(id: number | string): string {
+	return join(COVER_DIR, basename(id.toString()));
 }
 
-async function acceptRequest(
-	url: URL,
-	req: IncomingMessage,
-	res: ServerResponse<IncomingMessage>,
-	hook: (book: Book, cover_file: File) => Promise<void>,
-) {
-	try {
-		let chunks = [];
-		for await (const chunk of req) {
-			chunks.push(chunk);
-		}
-		let body = Buffer.concat(chunks);
+const server: Express = express();
 
-		const form = await new Request(url, {
-			method: req.method,
-			headers: toWebHeaders(req.headers),
-			body,
-		}).formData();
+const formHandler = multer({
+	storage: multer.memoryStorage(),
+}).single("cover");
 
-		// NOTE for the hook to optionally use
-		const book: Book = JSON.parse(form.get("json").toString());
-		const cover_file = form.get("cover") as File;
-
-		await hook(book, cover_file);
-
-		res.writeHead(200);
-	} catch (err) {
-		console.log(err);
-		res.writeHead(400);
-	}
-	res.end();
-}
-
-const server = createServer(async (req, res) => {
-	const url = new URL("file:" + req.url);
-
-	switch (url.pathname) {
-		case "/api/fetchAll":
-			res.writeHead(200, { "Content-Type": "application/json" });
-			res.end(JSON.stringify(fetch_statement.all()));
-			break;
-
-		case "/api/createBook":
-			acceptRequest(url, req, res, async (book, cover_file) => {
-				const change = insert_statement.get(
-					book.title,
-					book.author,
-					book.synopsis,
-					book.release_date, // TODO confirm valid date
-				);
-
-				if (cover_file != null) {
-					const cover_data = await cover_file.bytes();
-					writeFileSync(`res/${change.id}`, cover_data);
-				}
-			});
-
-			break;
-
-		case "/api/updateBook":
-			acceptRequest(url, req, res, async (book, cover_file) => {
-				if (cover_file != null) {
-					const cover_data = await cover_file.bytes();
-					writeFileSync(`res/${book.id}`, cover_data);
-				}
-
-				update_statement.get(
-					book.title,
-					book.author,
-					book.synopsis,
-					book.release_date,
-
-					book.id, // NOTE which book to update
-				);
-			});
-
-			break;
-
-		case "/api/cover":
-			try {
-				const path = basename(url.searchParams.get("file"));
-
-				let data = readFileSync(`res/${path}`);
-				if (!data) {
-					data = readFileSync(`res/null`);
-				}
-
-				res.writeHead(200);
-				res.write(data);
-			} catch {
-				res.writeHead(404);
-			}
-			res.end();
-
-			break;
-
-		case "/api/deleteBook":
-			const id = url.searchParams.get("id");
-
-			if (!id) {
-				res.writeHead(400);
-				res.end();
-				console.log("expected id");
-				return;
-			}
-
-			const change = delete_statement.run(id);
-			if (change.changes == 0) {
-				res.writeHead(404);
-				res.end();
-				console.log("book not found");
-				return;
-			}
-			rmSync(`res/${id}`, { force: true });
-
-			res.writeHead(200);
-			res.end();
-
-			break;
-
-		default:
-			res.writeHead(404);
-			res.end();
-	}
+server.get("/api/fetchAll", (_, res) => {
+	res.send(fetch_statement.all());
 });
 
-server.listen(3000, "127.0.0.1", () => {
-	console.log("Listening on 127.0.0.1:3000");
+server.post("/api/createBook", formHandler, (req, res) => {
+	const book: Book = JSON.parse(req.body.book);
+
+	const change = insert_statement.get(
+		book.title,
+		book.author,
+		book.synopsis,
+		book.release_date, // TODO confirm valid date
+	);
+
+	if (req.file != undefined) {
+		writeFileSync(id2path(change.id as number), req.file.buffer);
+	}
+
+	res.end();
+});
+
+server.post("/api/updateBook", formHandler, (req, res) => {
+	const book: Book = JSON.parse(req.body.book);
+
+	if (req.file != undefined) {
+		writeFileSync(id2path(book.id), req.file.buffer);
+	}
+
+	update_statement.get(
+		book.title,
+		book.author,
+		book.synopsis,
+		book.release_date,
+
+		book.id, // NOTE which book to update
+	);
+
+	res.end();
+});
+
+server.post("/api/deleteBook/:id", (req, res) => {
+	const id = req.params.id;
+	const change = delete_statement.run(id);
+	if (change.changes == 0) {
+		res.writeHead(404);
+		res.end();
+		console.log(`book with ID ${id} not found`);
+		return;
+	}
+
+	rmSync(id2path(id), { force: true });
+
+	res.end();
+});
+
+server.get("/api/cover/:id", (req, res) => {
+	let data = readFileSync(id2path(req.params.id));
+	if (!data) {
+		data = readFileSync(COVER_MISSING);
+	}
+
+	res.send(data);
+});
+
+server.use(express.static(process.env.STATIC_FILES || "dist"));
+
+const port = 3000;
+server.listen(port, () => {
+	console.log(`JShelf is listening on port ${port}`);
 });

@@ -1,16 +1,27 @@
 {
 	"type": "module",
 	"scripts": {
-		"build": "vite build"
+		"frontend": "vite build",
+		"backend": "rollup -c"
 	},
 	"devDependencies": {
+		"@rollup/plugin-commonjs": "^29.1.0",
+		"@rollup/plugin-json": "^6.2.0",
+		"@rollup/plugin-node-resolve": "^16.0.3",
+		"@rollup/plugin-terser": "^1.1.0",
+		"@rollup/plugin-typescript": "^12.3.1",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@trivago/prettier-plugin-sort-imports": "^6.0.2",
+		"@types/express": "^5.0.6",
+		"@types/multer": "^2.3.0",
 		"@types/node": "^26.6.10",
+		"express": "^5.3.0",
+		"multer": "^2.5.0",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.2.0",
+		"rollup": "^4.70.0",
 		"svelte": "^5.59.1",
-		"typescript": "^7.0.2",
+		"typescript": "^5.9.3",
 		"vite": "^8.3.8"
 	}
 }

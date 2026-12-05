@@ -15,7 +15,7 @@ export default {
 		},
 	],
 
-	importOrder: ["^[./]"],
+	importOrder: ["^node:(.+)", "^[./]"],
 	importOrderSeparation: true,
 	importOrderSortSpecifiers: true,
 };

@@ -1,12 +1,12 @@
+*.cjs
 *.db
-*.js
 *.sql
 .direnv
 .env
+covers
 dist
 node_modules
-res/*
-result
-sqlc
 notes.org
 plan.org
+result
+sqlc

@@ -14,7 +14,7 @@
         packages = {
           default = pkgs.stdenv.mkDerivation (drv: {
             pname = "jshelf";
-            version = "1.0.0";
+            version = "1.0.1";
 
             src = toSource {
               root = ./.;
@@ -66,11 +66,11 @@
             tag = "latest";
 
             config = {
-              Cmd = [ (getExe packages.default) ];
+              Cmd = [ (getExe pkgs.tini) (getExe packages.default) ];
 
               Labels = {
                 "org.opencontainers.image.source" = "https://github.com/${repo}";
-                "org.opencontainers.image.description" = "testing image";
+                "org.opencontainers.image.description" = "JShelf";
                 "org.opencontainers.image.licenses" = "GPL-3.0-or-later";
               };
             };

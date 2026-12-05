@@ -69,7 +69,8 @@
 
 {#if cur_book == undefined}
 	{#if is_searching}
-		<SearchView bind:is_searching bind:cur_book></SearchView>
+		<SearchView bind:is_searching bind:cur_book onchange={() => fetchBooks()}
+		></SearchView>
 	{:else}
 		<span>Total books: {books.length} books</span>
 		<button onclick={() => createBook()}>Create Book</button>

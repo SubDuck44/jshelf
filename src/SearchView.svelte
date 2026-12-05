@@ -1,19 +1,19 @@
 <script lang="ts">
 	import { Book } from "./Book.svelte.ts";
-	import BookFullView from "./BookFullView.svelte";
-	import BookSearchItem from "./BookSearchItem.svelte";
+	import { BookItem } from "./BookItem.svelte.ts";
+	import APIBookList from "./APIBookList.svelte";
 
 	type Props = {
 		is_searching: boolean;
 		cur_book: Book | undefined;
+		onchange: () => void;
 	};
 
-	type BookItem = {
-		book: Book;
-		cover_path: string;
-	};
-
-	let { is_searching = $bindable(), cur_book = $bindable() }: Props = $props();
+	let {
+		is_searching = $bindable(),
+		cur_book = $bindable(),
+		onchange,
+	}: Props = $props();
 
 	let hardcover_books: BookItem[] = $state([]);
 	let openlibrary_books: BookItem[] = $state([]);
@@ -156,30 +156,17 @@
 	</tbody>
 </table>
 <hr />
-<!-- TODO make api categories collapsable -->
-{#if hardcover_books.length > 0}
-	<h1>Hardcover</h1>
-	<hr />
-	{#each hardcover_books as book}
-		<BookSearchItem
-			book={book.book}
-			cover_path={book.cover_path}
-			onclick={() => saveBook(book)}
-		></BookSearchItem>
-	{/each}
-{/if}
 
-{#if openlibrary_books.length > 0}
-	<h1>OpenLibrary</h1>
-	<hr />
-	{#each openlibrary_books as book}
-		<BookSearchItem
-			book={book.book}
-			cover_path={book.cover_path}
-			onclick={() => saveBook(book)}
-		></BookSearchItem>
-	{/each}
-{/if}
+<APIBookList
+	list={hardcover_books}
+	title="Hardcover"
+	onchange={() => onchange()}
+></APIBookList>
+<APIBookList
+	list={openlibrary_books}
+	title="OpenLibrary"
+	onchange={() => onchange()}
+></APIBookList>
 
 <style>
 </style>

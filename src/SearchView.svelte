@@ -89,22 +89,10 @@
 		console.log(`dispatching to apis:\n
 			\tOpenLibrary: ${search_openlibrary}
 			\tHardcover: ${search_hardcover}
-	 `);
+	 	`);
+
 		if (search_openlibrary) searchOpenlibrary();
 		if (search_hardcover) console.log("hardcover api not implemented");
-	}
-
-	function saveBook(book: BookItem) {
-		console.log("got save book");
-		cur_book = new Book();
-
-		cur_book.is_new = true;
-		cur_book.title = book.book.title;
-		cur_book.author = book.book.author;
-		cur_book.synopsis = book.book.synopsis;
-		cur_book.release_date = book.book.release_date;
-
-		// TODO fetch & write book cover too
 	}
 </script>
 

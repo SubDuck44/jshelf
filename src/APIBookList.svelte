@@ -22,6 +22,7 @@
 			form_data.append("cover", cover_file);
 		}
 
+		// TODO support creating books with missing fields (like synopsis)
 		const response = await fetch("/api/createBook", {
 			method: "POST",
 			body: form_data,
@@ -33,7 +34,6 @@
 	}
 </script>
 
-<!-- TODO make api categories collapsable -->
 {#if list.length > 0}
 	<div>
 		<h1>{title}</h1>

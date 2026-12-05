@@ -1,0 +1,8 @@
+* JShelf [[https://github.com/subduck44/jshelf/actions/workflows/main.yml/badge.svg]]
+
+** Run
+#+begin_src sh
+  mkdir data; docker run --rm -p 3000:3000 -v ./data:/data ghcr.io/subduck44/jshelf:latest
+#+end_src
+
+…then open http://localhost:3000 in your browser :3

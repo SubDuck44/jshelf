@@ -33,11 +33,16 @@
 
 		const params = new URLSearchParams();
 		if (isbn) params.append("isbn", encodeURIComponent(isbn!.toString()));
-		if (author) params.append("author", encodeURIComponent(author));
+		if (author)
+			params.append(
+				"q",
+				"author:" + encodeURIComponent(author).replace("%20", "+"),
+			);
 		if (title)
 			params.append(
 				"q",
 				"title:" + encodeURIComponent(title).replace("%20", "+"),
+				// openlibrarie's API doesn't properly match unless we do "+"
 			);
 		if (params.size == 0) {
 			console.log("not enough filters");
@@ -58,9 +63,9 @@
 		console.log("openlibrary returned: ", res);
 
 		for (let i = 0; i < res.num_found; i++) {
-			let author_name: string = res.docs[i].author_name;
+			let author_name: string = res.docs[i].author_name[0];
 			for (let j = 1; j < res.docs[i].author_name.length; j++) {
-				author_name = author_name.concat("& ", res.docs[i].author_name[j]);
+				author_name += " & " + res.docs[i].author_name[j];
 			}
 
 			const book: BookItem = {
